@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jike | Step Into Performance</title>
+    
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0a0a0a',
+                            light: '#ffffff',
+                            neon: '#00f0ff', // Cyan Neon
+                            neonHover: '#00c3cf'
+                        }
+                    },
+                    boxShadow: {
+                        'neon': '0 0 15px rgba(0, 240, 255, 0.4)',
+                        'neon-strong': '0 0 30px rgba(0, 240, 255, 0.6)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .loader-logo {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: transparent;
+            -webkit-text-stroke: 1px #00f0ff;
+            position: relative;
+        }
+        .loader-logo::before {
+            content: "JIKE";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            color: #00f0ff;
+            overflow: hidden;
+            animation: fillText 1.5s linear infinite alternate;
+        }
+        @keyframes fillText {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+
+        /* Floating Animation */
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Background Gradient Overlay */
+        .hero-bg {
+            background: radial-gradient(circle at center, rgba(0, 240, 255, 0.1) 0%, rgba(10, 10, 10, 1) 70%);
+        }
+
+        /* Product Card Image Zoom */
+        .product-card img {
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Form Input Styles */
+        .input-field {
+            background: transparent;
+            border-bottom: 2px solid #333;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-bottom-color: #00f0ff;
+            box-shadow: 0 10px 10px -10px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(to right, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hide items for GSAP reveals */
+        .reveal { opacity: 0; visibility: hidden; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-neon selection:text-black">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="loader-logo italic">JIKE</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4">
+        <div class="container mx-auto px-6 md:px-12 flex justify-between items-center">
+            <a href="#" class="text-3xl font-black italic tracking-wider text-white relative z-10 group">
+                JIKE<span class="text-brand-neon">.</span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-8 items-center">
+                <a href="#home" class="text-sm font-medium hover:text-brand-neon transition-colors">Home</a>
+                <a href="#about" class="text-sm font-medium hover:text-brand-neon transition-colors">About</a>
+                <a href="#products" class="text-sm font-medium hover:text-brand-neon transition-colors">Products</a>
+                <a href="#contact" class="text-sm font-medium hover:text-brand-neon transition-colors">Contact</a>
+                <a href="#products" class="bg-brand-neon text-black px-6 py-2 rounded-full font-bold text-sm hover:bg-white transition-all shadow-neon hover:shadow-neon-strong">Shop Now</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white text-2xl focus:outline-none z-10">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-brand-dark/95 backdrop-blur-sm flex flex-col justify-center items-center space-y-8 opacity-0 pointer-events-none transition-opacity duration-300 z-0">
+            <a href="#home" class="mobile-link text-2xl font-bold hover:text-brand-neon">Home</a>
+            <a href="#about" class="mobile-link text-2xl font-bold hover:text-brand-neon">About</a>
+            <a href="#products" class="mobile-link text-2xl font-bold hover:text-brand-neon">Products</a>
+            <a href="#contact" class="mobile-link text-2xl font-bold hover:text-brand-neon">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center overflow-hidden hero-bg pt-20">
+        <!-- Parallax Background Element -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-attachment: fixed;"></div>
+        
+        <div class="container mx-auto px-6 md:px-12 grid md:grid-cols-2 gap-12 items-center relative z-10">
+            <div class="hero-text">
+                <h1 class="text-5xl md:text-7xl font-black leading-tight mb-6">
+                    STEP INTO <br>
+                    <span class="text-gradient">PERFORMANCE</span>
+                </h1>
+                <p class="text-gray-400 text-lg md:text-xl mb-8 max-w-lg">
+                    Engineered for the fearless. Experience the ultimate blend of innovation, comfort, and bold aesthetics with Jike.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#products" class="bg-brand-neon text-black px-8 py-3 rounded-full font-bold text-lg hover:bg-white transition-all shadow-neon hover:shadow-neon-strong transform hover:-translate-y-1">
+                        Explore Collection
+                    </a>
+                    <a href="#about" class="px-8 py-3 rounded-full font-bold text-lg border border-gray-600 hover:border-brand-neon hover:text-brand-neon transition-all flex items-center space-x-2">
+                        <span>Our Story</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="hero-image relative hidden md:block animate-float">
+                <!-- Decorative Circle behind image -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-brand-neon/20 rounded-full blur-3xl"></div>
+                
+                <img src="https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=800&q=80" alt="Jike Premium Shoe" class="relative z-10 rounded-2xl shadow-neon-strong border border-brand-neon/30 transform rotate-[-5deg]">
+                
+                <!-- Floating Badge -->
+                <div class="absolute -bottom-6 -left-6 bg-white text-black px-6 py-4 rounded-xl shadow-xl z-20 flex items-center space-x-3 transform rotate-[5deg]">
+                    <div class="bg-brand-neon text-black rounded-full w-10 h-10 flex items-center justify-center font-bold">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-500 uppercase">Top Rated</p>
+                        <p class="font-black text-lg">Performance</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center animate-bounce">
+            <span class="text-xs text-gray-400 mb-2 uppercase tracking-widest">Scroll</span>
+            <i class="fas fa-chevron-down text-brand-neon"></i>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-[#0d0d0d] relative">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="reveal relative order-2 md:order-1">
+                    <div class="absolute -inset-4 bg-gradient-to-tr from-brand-neon/20 to-transparent rounded-2xl blur-xl"></div>
+                    <img src="https://images.unsplash.com/photo-1528701800489-20be3c1e6a0c?auto=format&fit=crop&w=800&q=80" alt="Jike Innovation" class="relative rounded-2xl grayscale hover:grayscale-0 transition-all duration-700 w-full object-cover h-[500px]">
+                </div>
+                
+                <div class="reveal order-1 md:order-2">
+                    <h4 class="text-brand-neon font-bold uppercase tracking-widest mb-2">The Jike Story</h4>
+                    <h2 class="text-4xl md:text-5xl font-black mb-6 leading-tight">Pushing Boundaries.<br>Redefining Comfort.</h2>
+                    <p class="text-gray-400 mb-8 text-lg">
+                        Since our inception, Jike has been dedicated to crafting footwear that empowers athletes and trendsetters alike. We merge cutting-edge technology with disruptive designs to ensure every step you take is a step forward.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div class="p-4 bg-black rounded-xl border border-gray-800 hover:border-brand-neon transition-colors group">
+                            <i class="fas fa-shield-alt text-3xl text-gray-600 group-hover:text-brand-neon mb-3 transition-colors"></i>
+                            <h5 class="font-bold text-lg mb-1">Durability</h5>
+                            <p class="text-sm text-gray-500">Built to withstand the toughest terrains.</p>
+                        </div>
+                        <div class="p-4 bg-black rounded-xl border border-gray-800 hover:border-brand-neon transition-colors group">
+                            <i class="fas fa-feather-alt text-3xl text-gray-600 group-hover:text-brand-neon mb-3 transition-colors"></i>
+                            <h5 class="font-bold text-lg mb-1">Comfort</h5>
+                            <p class="text-sm text-gray-500">Cloud-like cushioning for all-day wear.</p>
+                        </div>
+                        <div class="p-4 bg-black rounded-xl border border-gray-800 hover:border-brand-neon transition-colors group">
+                            <i class="fas fa-bolt text-3xl text-gray-600 group-hover:text-brand-neon mb-3 transition-colors"></i>
+                            <h5 class="font-bold text-lg mb-1">Style</h5>
+                            <p class="text-sm text-gray-500">Sleek silhouettes that turn heads.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-24 bg-[#0a0a0a]">
+        <div class="container mx-auto px-6 md:px-12">
+            <div class="text-center mb-16 reveal">
+                <h4 class="text-brand-neon font-bold uppercase tracking-widest mb-2">Our Collection</h4>
+                <h2 class="text-4xl md:text-5xl font-black mb-8">Featured Drops</h2>
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button class="filter-btn active px-6 py-2 rounded-full text-sm font-bold bg-white text-black transition-all" data-filter="all">All</button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-bold border border-gray-600 hover:border-brand-neon hover:text-brand-neon transition-all" data-filter="running">Running</button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-bold border border-gray-600 hover:border-brand-neon hover:text-brand-neon transition-all" data-filter="casual">Casual</button>
+                    <button class="filter-btn px-6 py-2 rounded-full text-sm font-bold border border-gray-600 hover:border-brand-neon hover:text-brand-neon transition-all" data-filter="sports">Sports</button>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="product-grid">
+                
+                <!-- Product 1 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="sports">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" alt="Jike Crimson Runner" class="w-full h-full object-contain drop-shadow-2xl">
+                        <!-- Quick Actions Overlay -->
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Sports</span>
+                                <h3 class="text-xl font-bold mt-1">Crimson Velocity</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$145</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="casual">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=600&q=80" alt="Jike Blanc Classic" class="w-full h-full object-contain drop-shadow-2xl">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Casual</span>
+                                <h3 class="text-xl font-bold mt-1">Blanc Classic</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$110</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="sports">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=600&q=80" alt="Jike Court High" class="w-full h-full object-contain drop-shadow-2xl">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Sports</span>
+                                <h3 class="text-xl font-bold mt-1">Court High Retro</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$160</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="running">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1600180758890-6b94519a8ba6?auto=format&fit=crop&w=600&q=80" alt="Jike Aero Glide" class="w-full h-full object-cover mix-blend-screen drop-shadow-2xl">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Running</span>
+                                <h3 class="text-xl font-bold mt-1">Aero Glide Pro</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$135</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="casual">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1584735175315-9d5df23be620?auto=format&fit=crop&w=600&q=80" alt="Jike Solar Flare" class="w-full h-full object-contain drop-shadow-2xl">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Casual</span>
+                                <h3 class="text-xl font-bold mt-1">Solar Flare X</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$125</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 6 -->
+                <div class="product-card group relative bg-[#111] rounded-2xl overflow-hidden reveal shadow-lg hover:shadow-neon transition-all duration-300" data-category="running">
+                    <div class="relative h-72 overflow-hidden bg-gray-900 flex items-center justify-center p-6">
+                        <img src="https://images.unsplash.com/photo-1551107699-5928c1ea8978?auto=format&fit=crop&w=600&q=80" alt="Jike Stealth Runner" class="w-full h-full object-contain drop-shadow-2xl">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                            <button class="bg-brand-neon text-black px-6 py-3 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-neon">
+                                <i class="fas fa-shopping-cart mr-2"></i> Buy Now
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-xs text-brand-neon font-bold uppercase tracking-wider">Running</span>
+                                <h3 class="text-xl font-bold mt-1">Stealth Runner</h3>
+                            </div>
+                            <span class="text-xl font-black text-white">$155</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 bg-[#0d0d0d] relative overflow-hidden">
+        <!-- Abstract Background Shapes -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-brand-neon/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-brand-neon/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 md:px-12 relative z-10">
+            <div class="max-w-4xl mx-auto bg-black rounded-3xl p-8 md:p-12 border border-gray-800 shadow-2xl reveal">
+                <div class="grid md:grid-cols-2 gap-12">
+                    
+                    <!-- Contact Info -->
+                    <div>
+                        <h2 class="text-3xl md:text-4xl font-black mb-6">Let's Connect</h2>
+                        <p class="text-gray-400 mb-8">Have a question about sizing, exclusive drops, or just want to say hi? Drop us a message below.</p>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center text-brand-neon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold">Headquarters</h5>
+                                    <p class="text-gray-500 text-sm">123 Innovation Drive, NY 10001</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center text-brand-neon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold">Email Us</h5>
+                                    <p class="text-gray-500 text-sm">support@jike.com</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Socials -->
+                        <div class="mt-10">
+                            <h5 class="font-bold mb-4 uppercase tracking-wider text-sm text-gray-400">Follow the Movement</h5>
+                            <div class="flex space-x-4">
+                                <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center hover:bg-brand-neon hover:text-black transition-colors">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center hover:bg-brand-neon hover:text-black transition-colors">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center hover:bg-brand-neon hover:text-black transition-colors">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <form id="contactForm" class="space-y-8">
+                        <div class="relative group">
+                            <input type="text" id="name" required class="input-field w-full py-3 text-lg" placeholder="Your Name">
+                        </div>
+                        <div class="relative group">
+                            <input type="email" id="email" required class="input-field w-full py-3 text-lg" placeholder="Your Email">
+                        </div>
+                        <div class="relative group">
+                            <textarea id="message" rows="4" required class="input-field w-full py-3 text-lg resize-none" placeholder="Your Message"></textarea>
+                        </div>
+                        <button type="submit" id="submitBtn" class="w-full bg-brand-neon text-black py-4 rounded-xl font-bold text-lg hover:bg-white transition-all shadow-neon flex justify-center items-center space-x-2">
+                            <span id="btnText">Send Message</span>
+                            <i id="btnIcon" class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-10 border-t border-gray-900">
+        <div class="container mx-auto px-6 md:px-12 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-6 md:mb-0 text-center md:text-left">
+                <a href="#" class="text-2xl font-black italic tracking-wider text-white">
+                    JIKE<span class="text-brand-neon">.</span>
+                </a>
+                <p class="text-gray-600 text-sm mt-2">© 2026 Jike Shoes. All rights reserved.</p>
+            </div>
+            <div class="flex space-x-6 text-sm text-gray-400">
+                <a href="#" class="hover:text-brand-neon transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-brand-neon transition-colors">Terms of Service</a>
+                <a href="#" class="hover:text-brand-neon transition-colors">Returns</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Preloader logic
+            const preloader = document.getElementById('preloader');
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    preloader.style.opacity = '0';
+                    setTimeout(() => {
+                        preloader.style.display = 'none';
+                        initAnimations();
+                    }, 500);
+                }, 1000); // Minimum 1s display for effect
+            });
+
+            // Sticky Navbar Background
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-brand-dark/90', 'backdrop-blur-md', 'shadow-lg');
+                    navbar.classList.remove('py-4');
+                    navbar.classList.add('py-2');
+                } else {
+                    navbar.classList.remove('bg-brand-dark/90', 'backdrop-blur-md', 'shadow-lg');
+                    navbar.classList.remove('py-2');
+                    navbar.classList.add('py-4');
+                }
+            });
+
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+            let menuOpen = false;
+
+            function toggleMenu() {
+                menuOpen = !menuOpen;
+                if (menuOpen) {
+                    mobileMenu.classList.remove('opacity-0', 'pointer-events-none');
+                    mobileBtn.innerHTML = '<i class="fas fa-times"></i>';
+                } else {
+                    mobileMenu.classList.add('opacity-0', 'pointer-events-none');
+                    mobileBtn.innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            }
+
+            mobileBtn.addEventListener('click', toggleMenu);
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if(menuOpen) toggleMenu();
+                });
+            });
+
+            // Product Filtering
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const products = document.querySelectorAll('.product-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Reset active state
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-white', 'text-black');
+                        b.classList.add('border', 'border-gray-600', 'text-white');
+                    });
+                    // Set current active
+                    btn.classList.add('bg-white', 'text-black');
+                    btn.classList.remove('border', 'border-gray-600', 'text-white');
+
+                    const filter = btn.getAttribute('data-filter');
+
+                    products.forEach(product => {
+                        if (filter === 'all' || product.getAttribute('data-category') === filter) {
+                            product.style.display = 'block';
+                            gsap.fromTo(product, {opacity: 0, scale: 0.9}, {opacity: 1, scale: 1, duration: 0.4});
+                        } else {
+                            product.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Form Submission Simulation
+            const form = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Loading state
+                submitBtn.disabled = true;
+                btnText.innerText = 'Sending...';
+                btnIcon.className = 'fas fa-circle-notch fa-spin';
+                submitBtn.classList.remove('bg-brand-neon');
+                submitBtn.classList.add('bg-gray-600');
+
+                // Simulate API call
+                setTimeout(() => {
+                    btnText.innerText = 'Message Sent!';
+                    btnIcon.className = 'fas fa-check';
+                    submitBtn.classList.remove('bg-gray-600');
+                    submitBtn.classList.add('bg-green-400');
+                    
+                    form.reset();
+
+                    // Reset button after 3s
+                    setTimeout(() => {
+                        submitBtn.disabled = false;
+                        btnText.innerText = 'Send Message';
+                        btnIcon.className = 'fas fa-paper-plane';
+                        submitBtn.classList.remove('bg-green-400');
+                        submitBtn.classList.add('bg-brand-neon');
+                    }, 3000);
+                }, 2000);
+            });
+
+            // Initial Animations (called after preloader)
+            function initAnimations() {
+                // Hero Text Reveal
+                gsap.from(".hero-text > *", {
+                    y: 50,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.2,
+                    ease: "power3.out"
+                });
+
+                // Scroll Reveals
+                gsap.utils.toArray('.reveal').forEach(elem => {
+                    gsap.fromTo(elem, 
+                        { autoAlpha: 0, y: 50 }, 
+                        {
+                            scrollTrigger: {
+                                trigger: elem,
+                                start: "top 85%",
+                                toggleActions: "play none none reverse"
+                            },
+                            autoAlpha: 1, 
+                            y: 0, 
+                            duration: 0.8, 
+                            ease: "power2.out"
+                        }
+                    );
+                });
+            }
+        });
+    </script>
+</body>
+</html>
